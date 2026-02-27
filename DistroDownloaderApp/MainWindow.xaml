@@ -1,0 +1,128 @@
+<Window x:Class="DistroDownloaderApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Linux Installer for Windows - Distro Downloader"
+        Height="700"
+        Width="900"
+        WindowStartupLocation="CenterScreen"
+        Background="#FFF6F8FB">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Section -->
+        <StackPanel Grid.Row="0" Margin="0 0 0 16">
+            <TextBlock Text="Linux Installer for Windows"
+                       FontSize="30"
+                       FontWeight="SemiBold"
+                       Foreground="#FF1F2937"/>
+            <TextBlock Text="Distro Downloader"
+                       FontSize="16"
+                       Foreground="#FF4B5563"
+                       Margin="0 4 0 0"/>
+        </StackPanel>
+
+        <!-- Main Section -->
+        <Border Grid.Row="1"
+                CornerRadius="12"
+                Padding="16"
+                BorderThickness="1"
+                BorderBrush="#FFE5E7EB"
+                Background="White">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0 0 0 12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0 0 10 0">
+                        <TextBlock Text="Linux Distribution" FontWeight="SemiBold" Margin="0 0 0 6"/>
+                        <ComboBox ItemsSource="{Binding Distros}" SelectedItem="{Binding SelectedDistro}" MinHeight="32"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="10 0 0 0">
+                        <TextBlock Text="Desktop Environment" FontWeight="SemiBold" Margin="0 0 0 6"/>
+                        <ComboBox ItemsSource="{Binding DesktopOptions}" SelectedItem="{Binding SelectedDesktop}" MinHeight="32"/>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0 0 0 12">
+                    <TextBlock Text="ISO Size: " FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding IsoSizeText}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Margin="0 0 0 12">
+                    <TextBlock Text="Description" FontWeight="SemiBold" Margin="0 0 0 6"/>
+                    <TextBox Text="{Binding Description}"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             AcceptsReturn="True"
+                             Height="160"
+                             Background="#FFF9FAFB"
+                             BorderBrush="#FFE5E7EB"/>
+                </StackPanel>
+
+                <Button Grid.Row="3"
+                        Content="Download ISO"
+                        Command="{Binding DownloadCommand}"
+                        Height="40"
+                        Width="160"
+                        HorizontalAlignment="Left"
+                        Margin="0 0 0 12"
+                        FontWeight="SemiBold"
+                        Background="#FF2563EB"
+                        Foreground="White"/>
+
+                <StackPanel Grid.Row="4">
+                    <TextBlock Text="Status Log" FontWeight="SemiBold" Margin="0 0 0 6"/>
+                    <TextBox Text="{Binding StatusLog}"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             AcceptsReturn="True"
+                             Height="180"
+                             Background="#FFF9FAFB"
+                             BorderBrush="#FFE5E7EB"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Bottom Section -->
+        <Border Grid.Row="2"
+                Margin="0 16 0 0"
+                Padding="16"
+                CornerRadius="12"
+                BorderThickness="1"
+                BorderBrush="#FFE5E7EB"
+                Background="White">
+            <StackPanel>
+                <ProgressBar Value="{Binding DownloadPercent}" Maximum="100" Height="20"/>
+                <Grid Margin="0 8 0 0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{Binding DownloadSpeed}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding EtaText}" Margin="24 0 0 0"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
