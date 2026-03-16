@@ -1,86 +1,34 @@
-# Linux Installer for Windows (Component 1: Distro Downloader)
+# Linux Installer for Windows
 
-This repository contains a beginner-friendly **Windows desktop GUI starter app** for downloading Linux ISO files (no USB workflow yet).
+This repository contains a **Windows GUI installer prototype** (WPF/.NET 8) that can be built into an `.exe` and demonstrates a guided Linux installation flow for Windows 10 users.
 
-## Recommended language and framework
+## Included in this repo
 
-For this project, the best fit is:
+- `DistroDownloaderApp/`: WPF app with a multi-step installer-style GUI:
+  - System readiness scan screen.
+  - Curated distro + desktop selection.
+  - Official ISO download with progress and optional checksum verification.
+  - Partition/boot planning (automatic and advanced/manual UI modes).
+  - Final review step with safety confirmation.
+- `docs/windows-linux-installer-spec.md`: full product specification and architecture plan.
 
-- **Language:** C#
-- **Framework:** **WPF on .NET 8**
-
-Why this is a good choice:
-
-1. Native Windows desktop support with mature tooling.
-2. Easy to ship a standalone `.exe`.
-3. Strong async support (`async/await`) for non-blocking downloads.
-4. Beginner-friendly project structure and readable code.
-5. Good long-term path for adding advanced installer steps later.
-
-## Features included in this starter
-
-- Distro dropdown (Ubuntu, Debian, Linux Mint, Zorin OS).
-- Desktop environment dropdown that updates based on distro.
-- Description + official website shown for selected distro.
-- ISO size displayed before download.
-- Async file download to:
-  - `C:\Users\<YourUser>\Downloads\LinuxISOs\`
-- Progress bar, speed label, ETA label.
-- Status log box.
-- Prevention of multiple simultaneous downloads.
-- Graceful error handling for network/download failures.
-- Optional checksum verification hook (runs when checksum is provided).
-
-## Project structure
-
-```text
-DistroDownloaderApp/
-  App.xaml
-  App.xaml.cs
-  MainWindow.xaml              # UI layout
-  MainWindow.xaml.cs
-  DistroDownloaderApp.csproj
-  Commands/
-    RelayCommand.cs            # Button command wiring
-  Models/
-    DistroOption.cs            # Distro metadata
-    DesktopEnvironmentOption.cs# Per-desktop ISO info
-  Services/
-    DistroCatalogService.cs    # Hardcoded distro + ISO list
-    DownloadService.cs         # Async downloader + SHA-256 helper
-  ViewModels/
-    MainViewModel.cs           # UI state and behavior
-```
-
-## How to run locally (Windows)
-
-1. Install **.NET 8 SDK** from Microsoft.
-2. Open PowerShell in the repo root.
-3. Run:
-
-```powershell
-cd .\DistroDownloaderApp
-dotnet restore
-dotnet run
-```
-
-## Build standalone .exe
-
-From repository root:
+## Build `.exe` (Windows)
 
 ```powershell
 cd .\DistroDownloaderApp
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 ```
 
-Output executable will be in:
+Output executable:
 
 ```text
 DistroDownloaderApp\bin\Release\net8.0-windows\win-x64\publish\DistroDownloaderApp.exe
 ```
 
-## Notes
+## Run locally
 
-- ISO links are hardcoded and use official distro-hosted URLs.
-- Some distros update ISO URLs over time; refresh links/sizes when new releases ship.
-- Checksum verification is implemented but only enforced when a checksum string is provided in the catalog.
+```powershell
+cd .\DistroDownloaderApp
+dotnet restore
+dotnet run
+```
