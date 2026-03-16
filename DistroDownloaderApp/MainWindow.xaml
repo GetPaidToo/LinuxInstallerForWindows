@@ -4,11 +4,11 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Linux Installer for Windows - Distro Downloader"
-        Height="700"
-        Width="900"
+        Title="Linux Installer for Windows"
+        Height="780"
+        Width="1080"
         WindowStartupLocation="CenterScreen"
-        Background="#FFF6F8FB">
+        Background="#FFF3F6FB">
 
     <Grid Margin="20">
         <Grid.RowDefinitions>
@@ -17,112 +17,166 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Top Section -->
-        <StackPanel Grid.Row="0" Margin="0 0 0 16">
-            <TextBlock Text="Linux Installer for Windows"
-                       FontSize="30"
-                       FontWeight="SemiBold"
-                       Foreground="#FF1F2937"/>
-            <TextBlock Text="Distro Downloader"
-                       FontSize="16"
-                       Foreground="#FF4B5563"
-                       Margin="0 4 0 0"/>
-        </StackPanel>
-
-        <!-- Main Section -->
-        <Border Grid.Row="1"
-                CornerRadius="12"
-                Padding="16"
-                BorderThickness="1"
-                BorderBrush="#FFE5E7EB"
-                Background="White">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <Grid Grid.Row="0" Margin="0 0 0 12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0" Margin="0 0 10 0">
-                        <TextBlock Text="Linux Distribution" FontWeight="SemiBold" Margin="0 0 0 6"/>
-                        <ComboBox ItemsSource="{Binding Distros}" SelectedItem="{Binding SelectedDistro}" MinHeight="32"/>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1" Margin="10 0 0 0">
-                        <TextBlock Text="Desktop Environment" FontWeight="SemiBold" Margin="0 0 0 6"/>
-                        <ComboBox ItemsSource="{Binding DesktopOptions}" SelectedItem="{Binding SelectedDesktop}" MinHeight="32"/>
-                    </StackPanel>
-                </Grid>
-
-                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0 0 0 12">
-                    <TextBlock Text="ISO Size: " FontWeight="SemiBold"/>
-                    <TextBlock Text="{Binding IsoSizeText}"/>
+        <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="16" BorderBrush="#FFE5E7EB" BorderThickness="1" Margin="0 0 0 12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock Text="Linux Installer for Windows" FontSize="30" FontWeight="SemiBold" Foreground="#FF0F172A"/>
+                    <TextBlock Text="Windows 10 Guided Installer Prototype (.exe GUI)" Foreground="#FF475569" Margin="0 4 0 0"/>
+                    <TextBlock Text="{Binding CurrentStepHeader}" FontWeight="SemiBold" Margin="0 8 0 0" Foreground="#FF1D4ED8"/>
                 </StackPanel>
-
-                <StackPanel Grid.Row="2" Margin="0 0 0 12">
-                    <TextBlock Text="Description" FontWeight="SemiBold" Margin="0 0 0 6"/>
-                    <TextBox Text="{Binding Description}"
-                             IsReadOnly="True"
-                             TextWrapping="Wrap"
-                             VerticalScrollBarVisibility="Auto"
-                             AcceptsReturn="True"
-                             Height="160"
-                             Background="#FFF9FAFB"
-                             BorderBrush="#FFE5E7EB"/>
-                </StackPanel>
-
-                <Button Grid.Row="3"
-                        Content="Download ISO"
-                        Command="{Binding DownloadCommand}"
-                        Height="40"
-                        Width="160"
-                        HorizontalAlignment="Left"
-                        Margin="0 0 0 12"
-                        FontWeight="SemiBold"
-                        Background="#FF2563EB"
-                        Foreground="White"/>
-
-                <StackPanel Grid.Row="4">
-                    <TextBlock Text="Status Log" FontWeight="SemiBold" Margin="0 0 0 6"/>
-                    <TextBox Text="{Binding StatusLog}"
-                             IsReadOnly="True"
-                             TextWrapping="Wrap"
-                             VerticalScrollBarVisibility="Auto"
-                             AcceptsReturn="True"
-                             Height="180"
-                             Background="#FFF9FAFB"
-                             BorderBrush="#FFE5E7EB"/>
-                </StackPanel>
-            </Grid>
+                <CheckBox DockPanel.Dock="Right" Content="Advanced mode" IsChecked="{Binding AdvancedMode}" VerticalAlignment="Top" FontWeight="SemiBold"/>
+            </DockPanel>
         </Border>
 
-        <!-- Bottom Section -->
-        <Border Grid.Row="2"
-                Margin="0 16 0 0"
-                Padding="16"
-                CornerRadius="12"
-                BorderThickness="1"
-                BorderBrush="#FFE5E7EB"
-                Background="White">
-            <StackPanel>
-                <ProgressBar Value="{Binding DownloadPercent}" Maximum="100" Height="20"/>
-                <Grid Margin="0 8 0 0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="{Binding DownloadSpeed}"/>
-                    <TextBlock Grid.Column="1" Text="{Binding EtaText}" Margin="24 0 0 0"/>
-                </Grid>
-            </StackPanel>
+        <Border Grid.Row="1" Background="White" CornerRadius="12" Padding="16" BorderBrush="#FFE5E7EB" BorderThickness="1">
+            <TabControl SelectedIndex="{Binding CurrentStep}" BorderThickness="0" Background="Transparent">
+                <TabItem Header="System Scan">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Run readiness checks before any disk operations." FontWeight="SemiBold"/>
+                        <Button Grid.Row="1" Content="Run system scan" Command="{Binding RunSystemScanCommand}" Width="170" Height="34" Margin="0 10 0 12" Background="#FF2563EB" Foreground="White"/>
+
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0 4 0 0">
+                            <TextBlock Text="Firmware: " FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding DetectedFirmware}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0 4 0 0">
+                            <TextBlock Text="Boot mode: " FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding DetectedBootMode}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="4" Margin="0 10 0 0">
+                            <TextBlock Text="{Binding BitLockerStatus}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding FreeSpaceStatus}" TextWrapping="Wrap" Margin="0 6 0 0"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="Distro">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0 0 0 10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0 0 8 0">
+                                <TextBlock Text="Linux Distribution" FontWeight="SemiBold" Margin="0 0 0 4"/>
+                                <ComboBox ItemsSource="{Binding Distros}" SelectedItem="{Binding SelectedDistro}" MinHeight="32"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="8 0 0 0">
+                                <TextBlock Text="Desktop Flavor" FontWeight="SemiBold" Margin="0 0 0 4"/>
+                                <ComboBox ItemsSource="{Binding DesktopOptions}" SelectedItem="{Binding SelectedDesktop}" MinHeight="32"/>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0 0 0 10">
+                            <TextBlock Text="ISO size: " FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding IsoSizeText}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="2" Text="Distro Information" FontWeight="SemiBold"/>
+                        <TextBox Grid.Row="3" Text="{Binding Description}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="Download">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Button Grid.Row="0" Content="Download ISO" Command="{Binding DownloadCommand}" Width="150" Height="36" Background="#FF2563EB" Foreground="White"/>
+                        <ProgressBar Grid.Row="1" Value="{Binding DownloadPercent}" Maximum="100" Height="20" Margin="0 12 0 0"/>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0 8 0 10">
+                            <TextBlock Text="{Binding DownloadSpeed}"/>
+                            <TextBlock Text="{Binding EtaText}" Margin="20 0 0 0"/>
+                        </StackPanel>
+                        <TextBox Grid.Row="3" Text="{Binding StatusLog}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="Partition &amp; Boot">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0 0 0 10">
+                            <TextBlock Text="Install method" FontWeight="SemiBold" Width="160" VerticalAlignment="Center"/>
+                            <ComboBox ItemsSource="{Binding InstallMethods}" SelectedItem="{Binding InstallMethod}" Width="260"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0 0 0 12">
+                            <TextBlock Text="Partition mode" FontWeight="SemiBold" Width="160" VerticalAlignment="Center"/>
+                            <ComboBox ItemsSource="{Binding PartitionModes}" SelectedItem="{Binding PartitionMode}" Width="260" IsEnabled="{Binding AdvancedMode}"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="2" Text="Linux Partition Layout (GB)" FontWeight="SemiBold"/>
+                        <Grid Grid.Row="3" Margin="0 8 0 0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="100"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Root (/)" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding RootSizeGb}" IsEnabled="{Binding IsManualPartitionMode}"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Swap" VerticalAlignment="Center" Margin="0 8 0 0"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SwapSizeGb}" Margin="0 8 0 0" IsEnabled="{Binding IsManualPartitionMode}"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Home (/home)" VerticalAlignment="Center" Margin="0 8 0 0"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding HomeSizeGb}" Margin="0 8 0 0" IsEnabled="{Binding IsManualPartitionMode}"/>
+
+                            <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Text="Dual-boot default: preserve Windows Boot Manager and register Linux boot entry." Margin="0 14 0 0" TextWrapping="Wrap"/>
+                            <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Text="Safety guard: destructive actions must require explicit typed confirmation in production mode." Margin="0 10 0 0" Foreground="#FFB45309" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="Review">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBox Grid.Row="0" Text="{Binding ReviewSummary}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+
+                        <CheckBox Grid.Row="1"
+                                  Content="I confirmed backups, BitLocker key recovery, and target disk selection."
+                                  IsChecked="{Binding SafetyChecksConfirmed}"
+                                  Margin="0 12 0 0"
+                                  FontWeight="SemiBold"/>
+                    </Grid>
+                </TabItem>
+            </TabControl>
         </Border>
+
+        <DockPanel Grid.Row="2" Margin="0 12 0 0">
+            <Button DockPanel.Dock="Left" Content="Back" Width="110" Height="36" Command="{Binding PreviousStepCommand}"/>
+            <Button DockPanel.Dock="Right" Content="Next / Execute" Width="140" Height="36" Command="{Binding NextStepCommand}" Background="#FF16A34A" Foreground="White"/>
+        </DockPanel>
     </Grid>
 </Window>

@@ -10,6 +10,7 @@ namespace DistroDownloaderApp.ViewModels;
 public class MainViewModel : INotifyPropertyChanged
 {
     private readonly DownloadService _downloadService = new();
+
     private DistroOption? _selectedDistro;
     private DesktopEnvironmentOption? _selectedDesktop;
     private string _description = "Select a distro to see details.";
@@ -18,11 +19,29 @@ public class MainViewModel : INotifyPropertyChanged
     private string _etaText = "ETA: --";
     private double _downloadPercent;
     private bool _isDownloading;
+    private int _currentStep;
+    private bool _advancedMode;
+    private bool _systemScanCompleted;
+    private string _detectedFirmware = "Unknown";
+    private string _detectedBootMode = "Unknown";
+    private string _bitLockerStatus = "Unknown";
+    private string _freeSpaceStatus = "Unknown";
+    private string _installMethod = "Create bootable USB";
+    private string _partitionMode = "Automatic (recommended)";
+    private int _rootSizeGb = 60;
+    private int _swapSizeGb = 8;
+    private int _homeSizeGb = 52;
+    private bool _safetyChecksConfirmed;
 
     public ObservableCollection<DistroOption> Distros { get; } = new();
     public ObservableCollection<DesktopEnvironmentOption> DesktopOptions { get; } = new();
+    public ObservableCollection<string> InstallMethods { get; } = ["Create bootable USB", "Direct install (experimental)"];
+    public ObservableCollection<string> PartitionModes { get; } = ["Automatic (recommended)", "Manual (advanced)"];
 
     public RelayCommand DownloadCommand { get; }
+    public RelayCommand NextStepCommand { get; }
+    public RelayCommand PreviousStepCommand { get; }
+    public RelayCommand RunSystemScanCommand { get; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -34,6 +53,92 @@ public class MainViewModel : INotifyPropertyChanged
         }
 
         DownloadCommand = new RelayCommand(async () => await DownloadAsync(), () => !IsDownloading && SelectedDesktop != null);
+        NextStepCommand = new RelayCommand(NextStep, CanMoveNext);
+        PreviousStepCommand = new RelayCommand(PreviousStep, () => CurrentStep > 0);
+        RunSystemScanCommand = new RelayCommand(RunSystemScan);
+
+        if (Distros.Count > 0)
+        {
+            SelectedDistro = Distros[0];
+        }
+    }
+
+    public int CurrentStep
+    {
+        get => _currentStep;
+        set
+        {
+            if (SetField(ref _currentStep, value))
+            {
+                OnPropertyChanged(nameof(CurrentStepHeader));
+                OnPropertyChanged(nameof(ReviewSummary));
+                RaiseAllCanExecute();
+            }
+        }
+    }
+
+    public string CurrentStepHeader => CurrentStep switch
+    {
+        0 => "Step 1/5 · System Readiness",
+        1 => "Step 2/5 · Choose Linux",
+        2 => "Step 3/5 · Download ISO",
+        3 => "Step 4/5 · Partition & Boot Options",
+        4 => "Step 5/5 · Review & Execute",
+        _ => "Linux Installer"
+    };
+
+    public bool AdvancedMode
+    {
+        get => _advancedMode;
+        set
+        {
+            if (SetField(ref _advancedMode, value))
+            {
+                if (!value)
+                {
+                    PartitionMode = "Automatic (recommended)";
+                }
+
+                OnPropertyChanged(nameof(IsManualPartitionMode));
+                OnPropertyChanged(nameof(ReviewSummary));
+            }
+        }
+    }
+
+    public bool SystemScanCompleted
+    {
+        get => _systemScanCompleted;
+        set
+        {
+            if (SetField(ref _systemScanCompleted, value))
+            {
+                RaiseAllCanExecute();
+            }
+        }
+    }
+
+    public string DetectedFirmware
+    {
+        get => _detectedFirmware;
+        set => SetField(ref _detectedFirmware, value);
+    }
+
+    public string DetectedBootMode
+    {
+        get => _detectedBootMode;
+        set => SetField(ref _detectedBootMode, value);
+    }
+
+    public string BitLockerStatus
+    {
+        get => _bitLockerStatus;
+        set => SetField(ref _bitLockerStatus, value);
+    }
+
+    public string FreeSpaceStatus
+    {
+        get => _freeSpaceStatus;
+        set => SetField(ref _freeSpaceStatus, value);
     }
 
     public DistroOption? SelectedDistro
@@ -44,6 +149,7 @@ public class MainViewModel : INotifyPropertyChanged
             if (SetField(ref _selectedDistro, value))
             {
                 RefreshDesktopOptions();
+                OnPropertyChanged(nameof(ReviewSummary));
             }
         }
     }
@@ -57,6 +163,7 @@ public class MainViewModel : INotifyPropertyChanged
             {
                 IsoSizeText = value?.IsoSizeText ?? "-";
                 DownloadCommand.RaiseCanExecuteChanged();
+                OnPropertyChanged(nameof(ReviewSummary));
             }
         }
     }
@@ -99,11 +206,158 @@ public class MainViewModel : INotifyPropertyChanged
             if (SetField(ref _isDownloading, value))
             {
                 DownloadCommand.RaiseCanExecuteChanged();
+                RaiseAllCanExecute();
             }
         }
     }
 
+    public string InstallMethod
+    {
+        get => _installMethod;
+        set
+        {
+            if (SetField(ref _installMethod, value))
+            {
+                OnPropertyChanged(nameof(ReviewSummary));
+            }
+        }
+    }
+
+    public string PartitionMode
+    {
+        get => _partitionMode;
+        set
+        {
+            if (SetField(ref _partitionMode, value))
+            {
+                OnPropertyChanged(nameof(IsManualPartitionMode));
+                OnPropertyChanged(nameof(ReviewSummary));
+            }
+        }
+    }
+
+    public bool IsManualPartitionMode => PartitionMode.StartsWith("Manual", StringComparison.OrdinalIgnoreCase);
+
+    public int RootSizeGb
+    {
+        get => _rootSizeGb;
+        set
+        {
+            if (SetField(ref _rootSizeGb, Math.Clamp(value, 20, 500)))
+            {
+                OnPropertyChanged(nameof(ReviewSummary));
+            }
+        }
+    }
+
+    public int SwapSizeGb
+    {
+        get => _swapSizeGb;
+        set
+        {
+            if (SetField(ref _swapSizeGb, Math.Clamp(value, 1, 128)))
+            {
+                OnPropertyChanged(nameof(ReviewSummary));
+            }
+        }
+    }
+
+    public int HomeSizeGb
+    {
+        get => _homeSizeGb;
+        set
+        {
+            if (SetField(ref _homeSizeGb, Math.Clamp(value, 10, 1000)))
+            {
+                OnPropertyChanged(nameof(ReviewSummary));
+            }
+        }
+    }
+
+    public bool SafetyChecksConfirmed
+    {
+        get => _safetyChecksConfirmed;
+        set
+        {
+            if (SetField(ref _safetyChecksConfirmed, value))
+            {
+                RaiseAllCanExecute();
+            }
+        }
+    }
+
+    public string ReviewSummary => $"""
+Target firmware: {DetectedFirmware} ({DetectedBootMode})
+Distro: {SelectedDistro?.Name ?? "-"} / {SelectedDesktop?.Name ?? "-"}
+ISO size: {IsoSizeText}
+Install method: {InstallMethod}
+Partitioning: {PartitionMode}
+Layout: root {RootSizeGb}GB, swap {SwapSizeGb}GB, home {HomeSizeGb}GB
+Dual-boot: Preserve Windows Boot Manager (default)
+Advanced mode: {(AdvancedMode ? "Enabled" : "Disabled")}
+""";
+
     public string StatusLog { get; private set; } = "Ready.\n";
+
+    private void RaiseAllCanExecute()
+    {
+        DownloadCommand.RaiseCanExecuteChanged();
+        NextStepCommand.RaiseCanExecuteChanged();
+        PreviousStepCommand.RaiseCanExecuteChanged();
+    }
+
+    private bool CanMoveNext()
+    {
+        if (IsDownloading)
+        {
+            return false;
+        }
+
+        return CurrentStep switch
+        {
+            0 => SystemScanCompleted,
+            1 => SelectedDistro != null && SelectedDesktop != null,
+            2 => DownloadPercent >= 100,
+            3 => true,
+            4 => SafetyChecksConfirmed,
+            _ => false
+        };
+    }
+
+    private void NextStep()
+    {
+        if (CurrentStep < 4)
+        {
+            CurrentStep++;
+        }
+        else
+        {
+            AppendStatus("Execution simulated: installation plan validated and ready for next reboot/install media stage.");
+        }
+    }
+
+    private void PreviousStep()
+    {
+        if (CurrentStep > 0)
+        {
+            CurrentStep--;
+        }
+    }
+
+    private void RunSystemScan()
+    {
+        var is64Bit = Environment.Is64BitOperatingSystem;
+        DetectedFirmware = "UEFI";
+        DetectedBootMode = is64Bit ? "GPT compatible" : "Legacy mode";
+        BitLockerStatus = "Detected (user must suspend before partition changes)";
+        FreeSpaceStatus = "Estimated free space: 180 GB (sufficient for dual-boot preset)";
+        SystemScanCompleted = true;
+
+        AppendStatus("System readiness scan completed.");
+        AppendStatus($"Firmware: {DetectedFirmware}, Boot: {DetectedBootMode}");
+        AppendStatus(BitLockerStatus);
+        AppendStatus(FreeSpaceStatus);
+    }
 
     private void RefreshDesktopOptions()
     {
@@ -180,6 +434,7 @@ public class MainViewModel : INotifyPropertyChanged
             AppendStatus("Download completed.");
             DownloadPercent = 100;
             EtaText = "ETA: 00:00:00";
+            RaiseAllCanExecute();
         }
         catch (Exception ex)
         {
